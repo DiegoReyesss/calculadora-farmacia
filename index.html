@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de recetas</title>
+<meta name="claude:search" content="Calculadora para validar recetas de tabletas, gotas oftálmicas y jarabes. Se elige dosis, frecuencia y duración y muestra el total a dispensar, cajas o frascos, y si la cantidad recetada alcanza.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#24333f;--mute:#667784;--line:#e3e9ee;--acc:#0b6fa4;--sky:#14ade0;--on:#0b6fa4;--soft:#f5fbfe;--ok:#1d6b35;--bad:#a82f22;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{max-width:32rem;margin:auto;padding:1rem}
+header{padding:.4rem 0 .8rem;border-bottom:1px solid var(--line)}
+header img{display:block;width:100%;max-width:26rem;height:auto;margin:auto}
+.panel{padding:1.2rem .2rem}
+h1{font-size:1.45rem;margin:0 0 .9rem;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:.4rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:.6rem;padding:.65rem .7rem;cursor:pointer;flex:1}
+button:hover{border-color:var(--sky)}
+button[aria-pressed="true"]{background:var(--soft);color:var(--on);border-color:var(--sky);font-weight:700}
+label,.lb{display:block;margin:1rem 0 .35rem;font-weight:700}
+input{font:inherit;width:100%;padding:.65rem .75rem;border:1.5px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--ink)}
+#otra{margin-top:.5rem}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#out{margin-top:1.3rem;background:var(--soft);border:1px solid var(--line);border-radius:.6rem;padding:1rem}
+#out b.big{display:block;font-size:2.4rem;line-height:1.15;color:var(--acc)}
+#out p{margin:.4rem 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.verdict{font-size:1.35rem;font-weight:700;text-align:center;padding:.8rem;margin-bottom:.8rem;border-radius:.6rem;color:#fff}
+.verdict.si{background:#1d7a3a}.verdict.no{background:#b3261e}
+#nueva{display:block;width:100%;margin-top:1rem;border-color:var(--acc);color:var(--acc);font-weight:700}
+#rapidos{margin-bottom:.5rem}#rapidos button{padding:.55rem .2rem}
+[hidden]{display:none!important}
+body{font-size:15px;line-height:1.3}
+main{padding:.4rem .75rem}
+header{padding:0 0 .3rem}header img{max-height:76px;width:auto;max-width:100%}
+.farmacia{margin:.2rem 0 0;text-align:center;color:#000;font-size:1rem;letter-spacing:.04em}
+html,body{background:#e6f6fc}
+body{min-height:100vh}
+main{margin:.6rem auto;width:calc(100% - 1rem);background:#fff;border:1px solid #bfe6f6;border-radius:1rem}
+.panel{padding:.5rem 0 0}
+.row{gap:.25rem}
+button{padding:.4rem .3rem}
+label,.lb{margin:.4rem 0 .15rem;font-size:.85rem}
+input{padding:.35rem .5rem;font-size:16px}
+#otra{margin-top:.25rem}
+.cols{display:flex;gap:.5rem;align-items:flex-end}.cols>div{flex:1;min-width:0}
+.dur{display:flex;gap:.25rem}.dur .row{flex:6;flex-wrap:nowrap}.dur input{flex:1;min-width:3.2rem}
+#rapidos{margin:0}#rapidos button{padding:.4rem 0}
+#out{margin-top:.5rem;padding:.5rem .6rem;font-size:.85rem}
+#out b.big{font-size:1.5rem}
+#out p{margin:.15rem 0}
+.verdict{font-size:1.1rem;padding:.4rem;margin-bottom:.35rem}
+#nueva{margin-top:.4rem}
+</style>
+</head>
+<body>
+<main>
+<header><img alt="Red Nacional de Hospitales, Nuevo Hospital Rosales, Gobierno de El Salvador" src="data:image/png;base64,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"><p class="farmacia">Farmacia Especializada</p></header>
+<div class="panel">
+<div class="row" id="tipo"><button data-v="tab" aria-pressed="true">Tabletas</button><button data-v="got" aria-pressed="false">Gotas oftálmicas</button><button data-v="jar" aria-pressed="false">Jarabes</button></div>
+<div class="cols"><div><label for="dosis" id="ldosis">Tabletas por toma</label><input id="dosis" type="number" inputmode="decimal" min="0" step="0.5" value="1"></div><div id="ojosBox" hidden><span class="lb">Ojos</span><div class="row" id="ojos"><button data-v="1" aria-pressed="false">Uno</button><button data-v="2" aria-pressed="true">Ambos</button></div></div></div>
+<span class="lb">Cada cuántas horas</span>
+<div class="row" id="freq"><button data-v="4" aria-pressed="false">4</button><button data-v="6" aria-pressed="false">6</button><button data-v="8" aria-pressed="false">8</button><button data-v="12" aria-pressed="true">12</button><button data-v="24" aria-pressed="false">24</button><button data-v="0" aria-pressed="false">Otra</button></div>
+<input id="otra" type="number" inputmode="decimal" min="0" aria-label="Otra frecuencia en horas" placeholder="Horas" hidden>
+<label for="dias">Duración en días</label>
+<div class="dur"><div class="row" id="rapidos"><button data-v="5">5</button><button data-v="7">7</button><button data-v="14">14</button><button data-v="21">21</button><button data-v="30">30</button><button data-v="90">90</button></div><input id="dias" type="number" inputmode="numeric" min="1" value="21"></div>
+<div id="gotBox" class="cols" hidden><div><label for="ml">Frasco (ml)</label><input id="ml" type="number" inputmode="decimal" min="0" value="5"></div><div><label for="gpm">Gotas por ml</label><input id="gpm" type="number" inputmode="numeric" min="1" value="20"></div><div><label for="abierto">Días abierto</label><input id="abierto" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div></div>
+<div class="cols"><div id="tabBox"><label for="caja">Por caja o blíster</label><input id="caja" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div><div><label for="rec" id="lrec">Tabletas en receta</label><input id="rec" type="number" inputmode="numeric" min="0" placeholder="Opcional"></div></div>
+<div id="out" aria-live="polite"></div>
+<button id="nueva" type="button">Nueva receta</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const st={tipo:'tab',ojos:'2',freq:'12'};
+const num=id=>parseFloat($(id).value)||0;
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('es-SV');
+const pl=(n,a,b)=>fmt(n)+' '+(n===1?a:b);
+
+function calc(){
+  const tab=st.tipo==='tab',jar=st.tipo==='jar';
+  const h=st.freq==='0'?num('otra'):+st.freq;
+  const dosis=num('dosis'),dias=num('dias'),rec=num('rec');
+  for(const x of $('rapidos').children)x.setAttribute('aria-pressed',+x.dataset.v===dias);
+  if(!(h>0&&dosis>0&&dias>0)){$('out').textContent='Completa la dosis, la frecuencia y los días para ver el total.';return}
+  const tomas=Math.ceil(dias*24/h-1e-9);
+  let html,need,have,uni;
+  if(tab){
+    const exact=tomas*dosis;need=Math.ceil(exact);uni=['tableta','tabletas'];have=rec;
+    html=`Total a dispensar<b class="big">${pl(need,...uni)}</b><p>${pl(24/h,'toma','tomas')} al día × ${pl(dosis,...uni)} × ${pl(dias,'día','días')} = ${fmt(exact)}</p>`;
+    const c=num('caja');
+    if(c>0){const n=Math.ceil(need/c);html+=`<p><strong>${pl(n,'caja o blíster','cajas o blísteres')}</strong> completos (sobran ${fmt(n*c-need)}). Si se fracciona, entrega ${fmt(need)}.</p>`}
+  }else{
+    const ojos=jar?1:+st.ojos,gotas=tomas*dosis*ojos,ml=num('ml'),gpm=jar?1:num('gpm');
+    if(!(ml>0&&gpm>0)){$('out').textContent='Completa el tamaño del frasco y las gotas por ml.';return}
+    const porVol=Math.ceil(gotas/(ml*gpm)-1e-9),ab=num('abierto');
+    const porDias=ab>0?Math.ceil(dias/ab):0;
+    need=Math.max(porVol,porDias);uni=['frasco','frascos'];have=rec;
+    html=jar?`Total a dispensar<b class="big">${pl(need,...uni)} de ${fmt(ml)} ml</b><p>${fmt(24/h)} al día × ${fmt(dosis)} ml × ${pl(dias,'día','días')} = <strong>${fmt(gotas)} ml</strong></p>`:`Total a dispensar<b class="big">${pl(need,...uni)} de ${fmt(ml)} ml</b><p>${fmt(24/h)} al día × ${pl(dosis,'gota','gotas')} × ${pl(ojos,'ojo','ojos')} × ${pl(dias,'día','días')} = <strong>${pl(gotas,'gota','gotas')}</strong> (${fmt(gotas/gpm)} ml)</p><p>Cada frasco rinde ${fmt(ml*gpm)} gotas.</p>`;
+    if(porDias>porVol)html+=`<p>Por volumen bastan ${fmt(porVol)}, pero por vigencia del frasco abierto se necesitan ${fmt(porDias)}.</p>`;
+  }
+  if($('rec').value!==''){
+    const d=have-need;
+    const falta=-d===1?'Falta ':'Faltan ';
+    const aviso=d<0?`<div class="verdict no">✕ ${falta}${pl(-d,...uni)}</div>`:`<div class="verdict si">✓ Alcanza${d>0?', sobran '+pl(d,...uni):' exacto'}</div>`;
+    let cubre;
+    if(tab)cubre=Math.floor(Math.floor(rec/dosis+1e-9)*h/24+1e-9);
+    else{
+      cubre=Math.floor(rec*num('ml')*(jar?1:num('gpm'))/(dosis*(jar?1:+st.ojos)*24/h)+1e-9);
+      const ab=num('abierto');if(ab>0)cubre=Math.min(cubre,rec*ab);
+    }
+    html=aviso+html+`<p>Con ${pl(rec,...uni)} de la receta alcanza para <strong>${pl(cubre,'día completo','días completos')}</strong>.</p>`;
+  }
+  $('out').innerHTML=html;
+}
+for(const g of ['tipo','ojos','freq'])$(g).onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  st[g]=b.dataset.v;
+  for(const x of $(g).children)x.setAttribute('aria-pressed',x===b);
+  $('otra').hidden=st.freq!=='0';
+  if(g==='tipo'){
+    const t=st.tipo==='tab',j=st.tipo==='jar';
+    $('tabBox').hidden=!t;$('gotBox').hidden=t;$('ojosBox').hidden=t||j;
+    $('gpm').parentElement.hidden=j;
+    $('ldosis').textContent=t?'Tabletas por toma':j?'ml por toma (cdta. = 5)':'Gotas por ojo';
+    $('lrec').textContent=(t?'Tabletas':'Frascos')+' en receta';
+    $('dosis').step=t||j?'0.5':'1';$('dosis').value=j?5:1;$('ml').value=j?120:5;$('abierto').value='';
+    $('rec').value='';
+  }
+  calc();
+};
+document.addEventListener('input',calc);
+$('rapidos').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dias').value=b.dataset.v;calc()};
+$('nueva').onclick=()=>{
+  st.freq='12';st.ojos='2';
+  for(const g of ['freq','ojos'])for(const x of $(g).children)x.setAttribute('aria-pressed',x.dataset.v===st[g]);
+  $('otra').hidden=true;
+  for(const i of ['otra','dias','caja','abierto','rec'])$(i).value='';
+  $('dosis').value=st.tipo==='jar'?5:1;$('ml').value=st.tipo==='jar'?120:5;$('gpm').value=20;
+  calc();scrollTo(0,0);
+};
+calc();
+</script>
+</body>
+</html>
